@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+/* =====================================================================
+   DESIGN TOKENS — colors, fonts and animations.
+   Change a color here and it updates across the whole site.
+   Use them in classes like: bg-onyx, text-gold, border-gold/20
+   ===================================================================== */
+@theme {
+  --color-onyx: #0b0b0b;        /* main dark background */
+  --color-graphite: #1a1917;    /* raised dark surfaces */
+  --color-ivory: #f5f0e6;       /* light background / text on dark */
+  --color-parchment: #eae3d6;   /* alternate light background */
+  --color-gold: #c8a96a;        /* champagne gold accent */
+  --color-gold-deep: #7d6233;   /* darker gold — readable on ivory */
+  --color-stone: #8c877e;       /* secondary text */
+
+  --font-serif: var(--font-display), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-body), "Inter Tight", system-ui, sans-serif;
+
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-scroll-line: scroll-line 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes scroll-line {
+    from { transform: translateY(-100%); }
+    to { transform: translateY(100%); }
+  }
+}
+
+/* ---------- Base page styles ---------- */
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body {
+    background: var(--color-onyx);
+    color: var(--color-ivory);
+    font-family: var(--font-sans);
+  }
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-onyx);
+  }
+  :focus-visible {
+    outline: 1px solid var(--color-gold);
+    outline-offset: 4px;
+  }
+}
+
+/* ---------- Small reusable classes ---------- */
+@layer components {
+  /* Centered page container with responsive side padding */
+  .container-x {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+  }
+  @media (min-width: 768px) {
+    .container-x { padding-inline: 3rem; }
+  }
+  @media (min-width: 1024px) {
+    .container-x { padding-inline: 5rem; }
+  }
+
+  /* Small uppercase labels — "CHAPTER I — THE FOUNDER" */
+  .label {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    line-height: 1.6;
+  }
+
+  /* Outlined text (footer wordmark) */
+  .text-outline {
+    color: transparent;
+    -webkit-text-stroke: 1px color-mix(in srgb, var(--color-gold) 55%, transparent);
+  }
+
+  /* Placeholder frames shown until real photos are added */
+  .placeholder-light {
+    background-color: var(--color-parchment);
+    background-image: repeating-linear-gradient(
+      135deg, transparent 0 22px, rgb(125 98 51 / 0.08) 22px 23px
+    );
+    color: var(--color-gold-deep);
+  }
+  .placeholder-dark {
+    background-color: var(--color-graphite);
+    background-image:
+      radial-gradient(ellipse at 70% 30%, rgb(200 169 106 / 0.14), transparent 60%),
+      repeating-linear-gradient(90deg, transparent 0 79px, rgb(200 169 106 / 0.07) 79px 80px);
+    color: var(--color-gold);
+  }
+
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+}
+
+/* ---------- Lenis smooth scrolling (required styles) ---------- */
+html.lenis,
+html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* ---------- Respect users who prefer less motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
