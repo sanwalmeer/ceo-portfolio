@@ -5,13 +5,13 @@
 //   <Button variant="outline-dark">…</Button>                      → dark outline (light sections)
 
 const styles = {
-  solid: "bg-gold text-onyx hover:bg-ivory",
-  outline: "border border-gold/70 text-gold hover:bg-gold hover:text-onyx",
-  "outline-dark": "border border-onyx/25 text-onyx hover:bg-onyx hover:text-ivory",
+  solid: "bg-gold text-navy hover:bg-ivory",
+  outline: "border border-gold/70 text-gold hover:bg-gold hover:text-navy",
+  "outline-dark": "border border-navy/25 text-navy hover:bg-navy hover:text-ivory",
 };
 
 export default function Button({ href, children, variant = "solid", className = "", ...rest }) {
-  const classes = `label inline-flex items-center justify-center gap-3 px-7 py-4 transition-colors duration-500 ${styles[variant]} ${className}`;
+  const classes = `label inline-flex items-center justify-center gap-3 px-7 py-4 transition-[background-color,color,border-color,transform] duration-500 ease-luxe active:scale-[0.98] ${styles[variant]} ${className}`;
 
   if (href) {
     return (

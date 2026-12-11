@@ -19,6 +19,8 @@ export const site = {
   name: "Ch. Nouman Iftikhar",
   title: "Chairman & CEO",
   company: "MGC Developments",
+  companyUrl: "https://mgcdevelopments.com",
+  companyLogo: "/images/mgc-logo.png", // shown in the footer (set to null to show the company name as text)
   description:
     "Ch. Nouman Iftikhar — Chairman & CEO of MGC Developments, builder of RDA-approved residential and commercial highrises across Bahria Town and DHA, Rawalpindi.",
   tagline: "Luxury, Stability & Prosperity For All.",
@@ -34,6 +36,16 @@ export const site = {
     { label: "YouTube", url: "https://www.youtube.com/@MGCDevelopments" },
   ],
 };
+
+/* ---------- Menu (navbar + footer) ----------
+   Each href must match a section id on the homepage. */
+export const navigation = [
+  { label: "About", href: "#about" },
+  { label: "Journey", href: "#journey" },
+  { label: "Projects", href: "#projects" },
+  { label: "Vision", href: "#vision" },
+  { label: "Media", href: "#media" },
+];
 
 /* ---------- 1. Hero ---------- */
 export const hero = {
@@ -91,7 +103,7 @@ export const achievements = {
   stats: [
     { value: "8", label: "Projects" },
     { value: "2", label: "Presidential Awards" },
-    { value: "30+", label: "Years of Group Legacy" }, // CONFIRM: website says both "30+" and "33+"
+    { value: "30+", label: "Years of Group Legacy", featured: true }, // featured = shown large // CONFIRM: website says both "30+" and "33+"
     { value: "300+", label: "Professional Realtors" },
   ],
   awards: [
@@ -107,14 +119,14 @@ export const achievements = {
 export const projects = {
   heading: "Redefining Rawalpindi's skyline.",
   items: [
-    { name: "MGC Jewel", location: "Phase 8, Bahria Town", type: "Mixed-use", status: "Flagship", year: "", image: null, url: "https://mgcdevelopments.com/mgc-jewel/" },
-    { name: "MGC Divine", location: "Phase 8, Bahria Town", type: "Hospitality", status: "Completed", year: "", image: null, url: "https://mgcdevelopments.com/mgc-divine/" }, // CONFIRM status: website also says "grey structure complete"
-    { name: "Holiday Inn Suites", location: "GT Road, Islamabad", type: "Hospitality", status: "IHG Partner", year: "", image: null, url: "https://mgcdevelopments.com/holiday-inn-suites-islamabad/" },
-    { name: "Liberty Terraces", location: "Phase 8, Bahria Town", type: "Residential", status: "Pre-Launch", year: "", image: null, url: "https://mgcdevelopments.com/liberty-terraces/" },
-    { name: "MGC-5", location: "Phase 7, Bahria Town", type: "[TYPE]", status: "Delivered", year: "", image: null, url: "https://mgcdevelopments.com/mgc-5/" }, // CONFIRM type: not stated on the website
-    { name: "Picasso by MGC", location: "Phase 7, Bahria Town", type: "Commercial", status: "Near Delivery", year: "", image: null, url: "https://mgcdevelopments.com/picasso-by-mgc/" },
-    { name: "Best Western PLUS", location: "Phase 8, Bahria Town", type: "Hospitality", status: "4-Star Hotel", year: "", image: null, url: "https://mgcdevelopments.com/best-western/" },
-    { name: "El Casa", location: "Mumtaz City, Islamabad", type: "Residential", status: "Pre-Launch", year: "", image: null, url: "https://mgcdevelopments.com/elcasa-by-mgc/" },
+    { name: "MGC Jewel", location: "Phase 8, Bahria Town", type: "Mixed-use", status: "Flagship", year: "", image: "/images/mgc-jewel.jpg", url: "https://mgcdevelopments.com/mgc-jewel/" },
+    { name: "MGC Divine", location: "Phase 8, Bahria Town", type: "Hospitality", status: "Completed", year: "", image: "/images/mgc-divine.jpg", url: "https://mgcdevelopments.com/mgc-divine/" }, // CONFIRM status: website also says "grey structure complete"
+    { name: "Holiday Inn Suites", location: "GT Road, Islamabad", type: "Hospitality", status: "IHG Partner", year: "", image: "/images/holiday-inn.jpg", url: "https://mgcdevelopments.com/holiday-inn-suites-islamabad/" },
+    { name: "Liberty Terraces", location: "Phase 8, Bahria Town", type: "Residential", status: "Pre-Launch", year: "", image: "/images/liberty-terraces.jpg", url: "https://mgcdevelopments.com/liberty-terraces/" },
+    { name: "MGC-5", location: "Phase 7, Bahria Town", type: "[TYPE]", status: "Delivered", year: "", image: "/images/mgc-5.jpg", url: "https://mgcdevelopments.com/mgc-5/" }, // CONFIRM type: not stated on the website
+    { name: "Picasso by MGC", location: "Phase 7, Bahria Town", type: "Commercial", status: "Near Delivery", year: "", image: "/images/picasso.jpg", url: "https://mgcdevelopments.com/picasso-by-mgc/" },
+    { name: "Best Western PLUS", location: "Phase 8, Bahria Town", type: "Hospitality", status: "4-Star Hotel", year: "", image: "/images/best-western.jpg", url: "https://mgcdevelopments.com/best-western/" },
+    { name: "El Casa", location: "Mumtaz City, Islamabad", type: "Residential", status: "Pre-Launch", year: "", image: "/images/el-casa.jpg", url: "https://mgcdevelopments.com/elcasa-by-mgc/" },
   ],
 };
 
@@ -133,11 +145,40 @@ export const vision = {
 /* ---------- 8. Media & Press ----------
    Only real, verifiable coverage. Logos: { name, src } — if src is null the
    name is shown as elegant text instead.
-   The website names only Dawn News. Add the real article headline, date and link. */
+   Empty lists = that part is hidden. Add Dawn News back once a real article link is confirmed.
+   With fewer than 4 logos they are shown as a still row instead of a scrolling strip. */
 export const press = {
-  logos: [{ name: "Dawn News", src: null }],
-  articles: [
-    { headline: "[DAWN NEWS ARTICLE HEADLINE]", outlet: "Dawn News", date: "[DATE]", url: "" },
+  // e.g. logos: [{ name: "Dawn News", src: null }],
+  logos: [],
+  // Press articles — empty = the Press card is hidden. To add one later:
+  // { headline: "Article headline", outlet: "Dawn News", date: "March 2024", url: "https://www.dawn.com/news/..." },
+  articles: [],
+};
+
+/* ---------- 8b. Video & Events (shown inside the Media section) ----------
+   VIDEO: paste a YouTube video ID (the part after "v=" in the link) into youtubeId
+   to play it right on this page. While it is "", the button opens the YouTube channel.
+   EVENTS: from mgcdevelopments.com/mgc-events-and-media. Newest first. */
+export const media = {
+  video: {
+    title: "MGC Developments on film",
+    youtubeId: "", // e.g. "dQw4w9WgXcQ"
+    poster: "/images/hero.jpg",
+    channelUrl: "https://www.youtube.com/@MGCDevelopments",
+  },
+  eventsUrl: "https://mgcdevelopments.com/mgc-events-and-media/",
+  // Photo per event (optional). The first event is featured large. Without an image, a branded gold
+  // placeholder is shown. TEMPORARY: the images below are existing project/portrait visuals used as
+  // representative imagery, NOT photos from the events — replace with real event photos when available:
+  //   image: "/images/event-jewel-launch.jpg", imageAlt: "Guests at the MGC Jewel launch"
+  // imagePosition (optional) sets the crop focus, e.g. "center 20%".
+  events: [
+    { date: "March 2026", title: "MGC Jewel Launch 2026", image: "/images/mgc-jewel.jpg", imageAlt: "MGC Jewel tower, Phase 8, Bahria Town (project rendering)" },
+    { date: "January 2026", title: "MGC Investor Gala 2026", image: "/images/hero.jpg", imageAlt: "Evening view of an MGC development (representative image)", imagePosition: "30% center" },
+    { date: "December 2024", title: "Presidential Award Ceremony", image: "/images/portrait.jpg", imageAlt: "Portrait of Ch. Nouman Iftikhar", imagePosition: "center 20%" },
+    { date: "October 2024", title: "Picasso by MGC Launch", image: "/images/picasso.jpg", imageAlt: "Picasso by MGC, Phase 7, Bahria Town (project rendering)" },
+    { date: "August 2024", title: "MGC Annual Sports Gala" },
+    { date: "June 2024", title: "MGC Realtors Summit 2024" },
   ],
 };
 
@@ -146,6 +187,8 @@ export const contact = {
   heading: "Begin a conversation.",
   intro:
     "For investment, partnership and media inquiries, contact the MGC Developments head office. Mon – Sat · 10:30am – 6:00pm PKT.",
-  investmentRanges: ["[RANGE 1]", "[RANGE 2]", "[RANGE 3]", "[RANGE 4]"],
-  responseTime: "[X]", // shown in the thank-you message: "within [X] business days"
+  // Investment ranges for the investor form, e.g. ["PKR 1–5 Crore", "PKR 5–10 Crore"]. Leave [] to hide the field.
+  investmentRanges: [],
+  // Optional promise shown after sending, e.g. "1" → "The office will respond within 1 business day(s)". Leave "" to hide.
+  responseTime: "",
 };

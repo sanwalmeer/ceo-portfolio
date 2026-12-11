@@ -16,7 +16,7 @@ To build the final production version: `npm run build` and then `npm start`.
 
 | I want to…                         | Open this file                          |
 | ---------------------------------- | --------------------------------------- |
-| Change any text, stats, projects   | `data/content.js`                       |
+| Change any text, stats, projects, menu, events, video | `data/content.js`          |
 | Add photos                         | put them in `public/images/`, then set the path in `data/content.js` |
 | Change colors or fonts             | `app/globals.css` (colors) and `app/layout.jsx` (fonts) |
 | Reorder or remove a section        | `app/page.jsx`                          |
@@ -29,7 +29,7 @@ To build the final production version: `npm run build` and then `npm start`.
 app/                  pages and global setup (layout, homepage, global styles)
 components/layout/    Navbar and Footer (shown on every page)
 components/sections/  one file per homepage section
-components/ui/        small reusable pieces: Button, SectionLabel, Reveal, Photo, SmoothScroll
+components/ui/        small reusable pieces: Button, SectionLabel, Reveal, RevealText, Photo, VideoFeature, SmoothScroll
 data/content.js       ALL website text in one place
 public/images/        all photos and logos
 ```
@@ -42,7 +42,17 @@ public/images/        all photos and logos
   Sections with nothing in them (e.g. Press) hide themselves.
 - Images left as `null` show a placeholder frame telling you what photo goes there.
 
-## Not done yet
+## Colors
 
-- The contact form shows a thank-you message but does **not** send emails yet.
-  It will be connected later via `app/api/contact/route.js`.
+Deep navy, charcoal, warm white and subtle gold — all defined once at the top of `app/globals.css`.
+
+## Video
+
+In `data/content.js` → `media.video.youtubeId`, paste a YouTube video ID to play it inside the Media
+section. While it is empty, the play button opens the MGC YouTube channel.
+
+## Contact form
+
+On "Send Inquiry" the visitor's email app opens with the inquiry already written and addressed to
+`site.email`. To send automatically instead (no email app), add `app/api/contact/route.js` with an
+email service such as Resend.

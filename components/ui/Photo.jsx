@@ -8,7 +8,7 @@ export default function Photo({
   src,
   alt = "",
   caption = "Image placeholder",
-  tone = "light", // "light" for ivory sections, "dark" for onyx sections
+  tone = "light", // "light" for ivory sections, "dark" for navy sections
   className = "",
   imgClassName = "",
   sizes = "100vw",
