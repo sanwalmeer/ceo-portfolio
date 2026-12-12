@@ -41,7 +41,11 @@ function StatValue({ value, suffixClassName = "" }) {
         scrollTrigger: { trigger: el, start: "top 85%", once: true },
         onUpdate: () => (el.textContent = format(counter.v)),
       });
+      
       return () => (el.textContent = num);
+
+
+
     });
     return () => mm.revert();
   }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -216,7 +220,7 @@ export default function Achievements() {
   const rest = stats.filter((_, i) => i !== heroIndex);
 
   return (
-    <section className="grain overflow-hidden bg-charcoal pt-12 pb-10 md:pt-14 md:pb-12 lg:pt-16 lg:pb-12">
+    <section className="grain overflow-hidden bg-charcoal pt-10 pb-8 md:pt-12 md:pb-10 lg:pt-12 lg:pb-10">
       <div className="container-x">
         <SectionLabel chapter="IV">The Ledger</SectionLabel>
         <RevealText as="h2" className="mt-5 max-w-3xl font-serif text-4xl leading-[1.08] md:text-5xl lg:text-6xl">

@@ -8,7 +8,7 @@ import { journey } from "../../data/content";
 
 export default function Journey() {
   return (
-    <section id="journey" className="bg-parchment text-navy pt-12 pb-10 md:pt-14 md:pb-12 lg:pt-16 lg:pb-12">
+    <section id="journey" className="bg-parchment text-navy pt-10 pb-8 md:pt-12 md:pb-10 lg:pt-12 lg:pb-10">
       <div className="container-x">
         <SectionLabel chapter="III" tone="light">
           The Journey
@@ -29,9 +29,8 @@ export default function Journey() {
             <li key={i} className="relative pl-10 lg:pl-0 lg:pt-10">
               <span aria-hidden="true" className="absolute left-0 top-2 h-[7px] w-[7px] rounded-full bg-gold-deep lg:top-0" />
               <Reveal delay={i * 0.08}>
-                <p className="font-serif text-6xl leading-none text-gold-deep">{m.year}</p>
-                <h3 className="mt-5 font-serif text-2xl">{m.title}</h3>
-                <p className="mt-3 leading-relaxed text-navy/65">{m.text}</p>
+                <p className="font-serif text-5xl font-light leading-none text-gold-deep">{m.year}</p>
+                <h3 className="mt-4 font-serif text-xl font-medium leading-snug">{m.title}</h3>
               </Reveal>
             </li>
           ))}

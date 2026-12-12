@@ -90,7 +90,7 @@ export default function Footer() {
 
         <p
           aria-hidden="true"
-          className="text-outline mt-24 select-none whitespace-nowrap text-center font-serif text-[clamp(2.5rem,10.5vw,10.5rem)] leading-none"
+          className="text-outline mt-24 select-none whitespace-nowrap text-center font-serif text-[clamp(8rem,12vw,6.5rem)] leading-none [-webkit-text-stroke:1px_var(--color-gold)]"
         >
           {site.name}
         </p>

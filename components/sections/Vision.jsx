@@ -37,7 +37,7 @@ export default function Vision() {
   }, []);
 
   return (
-    <section id="vision" ref={ref} className="relative overflow-hidden bg-navy pt-16 pb-16 md:pt-20 md:pb-20 lg:pt-24 lg:pb-24">
+    <section id="vision" ref={ref} className="relative overflow-hidden bg-navy pt-12 pb-12 md:pt-14 md:pb-14 lg:pt-16 lg:pb-16">
       <div data-parallax className="absolute inset-x-0 -top-[15%] h-[130%]">
         <Photo
           src={vision.image}

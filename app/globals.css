@@ -16,8 +16,8 @@
   --color-gold-deep: #985d24;   /* deeper MGC copper — readable on warm white */
   --color-stone: #a9afb9;       /* secondary text on dark (was #8e95a0) */
 
-  --font-serif: var(--font-display), "Cormorant Garamond", Georgia, serif;
-  --font-sans: var(--font-body), "Inter Tight", system-ui, sans-serif;
+  --font-serif: var(--font-poppins), "Poppins", system-ui, sans-serif;
+  --font-sans: var(--font-poppins), "Poppins", system-ui, sans-serif;
 
   --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
 

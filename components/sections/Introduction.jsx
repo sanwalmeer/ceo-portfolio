@@ -9,7 +9,7 @@ import { introduction, site } from "../../data/content";
 
 export default function Introduction() {
   return (
-    <section id="about" className="bg-ivory text-navy pt-12 pb-10 md:pt-14 md:pb-12 lg:pt-16 lg:pb-12">
+    <section id="about" className="bg-ivory text-navy pt-10 pb-8 md:pt-12 md:pb-10 lg:pt-12 lg:pb-10">
       <div className="container-x grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
         {/* Portrait with an offset gold frame behind it and a caption below */}
         <figure className="lg:col-span-5">

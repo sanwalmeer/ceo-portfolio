@@ -1,4 +1,4 @@
-import { Cormorant_Garamond, Inter_Tight } from "next/font/google";
+import { Poppins } from "next/font/google";
 import "./globals.css";
 
 import Navbar from "../components/layout/Navbar";
@@ -6,16 +6,12 @@ import Footer from "../components/layout/Footer";
 import SmoothScroll from "../components/ui/SmoothScroll";
 import { site } from "../data/content";
 
-// Display font (headlines) and body font. Swap these to change the site's typography.
-const display = Cormorant_Garamond({
+// Site font: Poppins everywhere (headlines and body). Swap it here to change the site's typography.
+const poppins = Poppins({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["300", "400", "500", "600", "700"],
   style: ["normal", "italic"],
-  variable: "--font-display",
-});
-const body = Inter_Tight({
-  subsets: ["latin"],
-  variable: "--font-body",
+  variable: "--font-poppins",
 });
 
 const pageTitle = `${site.name} — ${site.title}, ${site.company}`;
@@ -57,7 +53,7 @@ const personJsonLd = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`}>
+    <html lang="en" className={`${poppins.variable}`}>
       <body>
         <script
           type="application/ld+json"

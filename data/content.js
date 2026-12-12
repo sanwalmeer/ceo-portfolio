@@ -6,11 +6,11 @@
    - Images: put files in /public/images and write the path, e.g.
        image: "/images/hero.jpg"
      Leave an image as null to show an elegant placeholder frame.
-   - To HIDE an item (a stat, award, press article…), delete it from
+   - To HIDE an item (a stat, award…), delete it from
      its list or leave its main field as an empty string "".
 
    SOURCE: text below is taken from https://mgcdevelopments.com
-   (Home, About, Projects, Events & Media, Contact). Lines marked
+   (Home, About, Projects, Contact). Lines marked
    "CONFIRM" differ between pages of that website — check with MGC.
    ===================================================================== */
 
@@ -44,7 +44,6 @@ export const navigation = [
   { label: "Journey", href: "#journey" },
   { label: "Projects", href: "#projects" },
   { label: "Vision", href: "#vision" },
-  { label: "Media", href: "#media" },
 ];
 
 /* ---------- 1. Hero ---------- */
@@ -65,6 +64,40 @@ export const introduction = {
   roles: ["Founder", "Chairman", "CEO"],
   portrait: "/images/portrait.jpg", // tall 4:5 portrait (1600 × 2000)
   signature: "/images/signature.png", // deep gold (#7D6233) on transparent background
+};
+
+/* ---------- 2b. Business Ventures (shown between Chapter I and Chapter II) ----------
+   Two companies, shown side by side with equal weight.
+   logo: path to a logo image, or null to show the name as a wordmark instead.
+   image: path to a photo, or null to show a branded placeholder panel.
+   Mian Electronics text, logo and photo are taken from mianelectronics.com.pk (About page) — replace
+   with original high-resolution files when available. */
+export const ventures = {
+  heading: "Two enterprises. One legacy of trust.",
+  items: [
+    {
+      name: "MGC Developments",
+      sector: "Real Estate",
+      logo: "/images/mgc-logo.png",
+      logoSize: [488, 258],
+      image: "/images/hero.jpg",
+      imageAlt: "MGC Jewel, Phase 8, Bahria Town (project rendering)",
+      text: "RDA-approved residential and commercial highrises across Bahria Town and DHA, Rawalpindi — including MGC Jewel, Rawalpindi's first RDA-approved 300-foot highrise.",
+      meta: "Bahria Town & DHA, Rawalpindi",
+      url: "https://mgcdevelopments.com",
+    },
+    {
+      name: "Mian Electronics",
+      sector: "Electronics & Home Appliances",
+      logo: "/images/mian-electronics-logo.png", // white version (from mianelectronics.com.pk footer)
+      logoSize: [552, 122],
+      image: "/images/mian-electronics.jpg", // storefront visual from mianelectronics.com.pk/about (1254 × 1254)
+      imageAlt: "Mian Electronics storefront at sunset",
+      text: "One store in Chakwal grew into a company-owned retail network serving 66 cities across Pakistan — making genuine electronics easier to own through fair pricing, monthly installments and dependable after-sales care.",
+      meta: "Chakwal · 66 cities across Pakistan",
+      url: "https://www.mianelectronics.com.pk",
+    },
+  ],
 };
 
 /* ---------- 3. Leadership Philosophy ----------
@@ -115,7 +148,10 @@ export const achievements = {
 /* ---------- 6. Real Estate Projects ----------
    The FIRST project is shown large as the featured project.
    "type" creates the filter tabs automatically (e.g. Residential, Commercial).
-   "year" is left empty where the website gives no year — add it if known. */
+   "year" is left empty where the website gives no year — add it if known.
+   delivered: true → shows the DELIVERED seal on the project image. Only set it for projects that have
+   actually been handed over (MGC-5: "delivered and RDA approved" per mgcdevelopments.com/projects).
+   MGC Divine is tagged "Completed" there, but its own page says possession is still 5–6 months away. */
 export const projects = {
   heading: "Redefining Rawalpindi's skyline.",
   items: [
@@ -123,7 +159,7 @@ export const projects = {
     { name: "MGC Divine", location: "Phase 8, Bahria Town", type: "Hospitality", status: "Completed", year: "", image: "/images/mgc-divine.jpg", url: "https://mgcdevelopments.com/mgc-divine/" }, // CONFIRM status: website also says "grey structure complete"
     { name: "Holiday Inn Suites", location: "GT Road, Islamabad", type: "Hospitality", status: "IHG Partner", year: "", image: "/images/holiday-inn.jpg", url: "https://mgcdevelopments.com/holiday-inn-suites-islamabad/" },
     { name: "Liberty Terraces", location: "Phase 8, Bahria Town", type: "Residential", status: "Pre-Launch", year: "", image: "/images/liberty-terraces.jpg", url: "https://mgcdevelopments.com/liberty-terraces/" },
-    { name: "MGC-5", location: "Phase 7, Bahria Town", type: "[TYPE]", status: "Delivered", year: "", image: "/images/mgc-5.jpg", url: "https://mgcdevelopments.com/mgc-5/" }, // CONFIRM type: not stated on the website
+    { name: "MGC-5", location: "Phase 7, Bahria Town", type: "[TYPE]", status: "Delivered", delivered: true, year: "", image: "/images/mgc-5.jpg", url: "https://mgcdevelopments.com/mgc-5/" }, // CONFIRM type: not stated on the website
     { name: "Picasso by MGC", location: "Phase 7, Bahria Town", type: "Commercial", status: "Near Delivery", year: "", image: "/images/picasso.jpg", url: "https://mgcdevelopments.com/picasso-by-mgc/" },
     { name: "Best Western PLUS", location: "Phase 8, Bahria Town", type: "Hospitality", status: "4-Star Hotel", year: "", image: "/images/best-western.jpg", url: "https://mgcdevelopments.com/best-western/" },
     { name: "El Casa", location: "Mumtaz City, Islamabad", type: "Residential", status: "Pre-Launch", year: "", image: "/images/el-casa.jpg", url: "https://mgcdevelopments.com/elcasa-by-mgc/" },
@@ -139,46 +175,6 @@ export const vision = {
     { title: "Highrise living", text: "MGC Jewel: G+27 floors, 32+ amenities and digital parking for 700 vehicles." },
     { title: "Hospitality", text: "Partnerships with IHG (Holiday Inn Suites) and Best Western PLUS." },
     { title: "Accessible investment", text: "A 1% monthly payment plan with 0% interest." },
-  ],
-};
-
-/* ---------- 8. Media & Press ----------
-   Only real, verifiable coverage. Logos: { name, src } — if src is null the
-   name is shown as elegant text instead.
-   Empty lists = that part is hidden. Add Dawn News back once a real article link is confirmed.
-   With fewer than 4 logos they are shown as a still row instead of a scrolling strip. */
-export const press = {
-  // e.g. logos: [{ name: "Dawn News", src: null }],
-  logos: [],
-  // Press articles — empty = the Press card is hidden. To add one later:
-  // { headline: "Article headline", outlet: "Dawn News", date: "March 2024", url: "https://www.dawn.com/news/..." },
-  articles: [],
-};
-
-/* ---------- 8b. Video & Events (shown inside the Media section) ----------
-   VIDEO: paste a YouTube video ID (the part after "v=" in the link) into youtubeId
-   to play it right on this page. While it is "", the button opens the YouTube channel.
-   EVENTS: from mgcdevelopments.com/mgc-events-and-media. Newest first. */
-export const media = {
-  video: {
-    title: "MGC Developments on film",
-    youtubeId: "", // e.g. "dQw4w9WgXcQ"
-    poster: "/images/hero.jpg",
-    channelUrl: "https://www.youtube.com/@MGCDevelopments",
-  },
-  eventsUrl: "https://mgcdevelopments.com/mgc-events-and-media/",
-  // Photo per event (optional). The first event is featured large. Without an image, a branded gold
-  // placeholder is shown. TEMPORARY: the images below are existing project/portrait visuals used as
-  // representative imagery, NOT photos from the events — replace with real event photos when available:
-  //   image: "/images/event-jewel-launch.jpg", imageAlt: "Guests at the MGC Jewel launch"
-  // imagePosition (optional) sets the crop focus, e.g. "center 20%".
-  events: [
-    { date: "March 2026", title: "MGC Jewel Launch 2026", image: "/images/mgc-jewel.jpg", imageAlt: "MGC Jewel tower, Phase 8, Bahria Town (project rendering)" },
-    { date: "January 2026", title: "MGC Investor Gala 2026", image: "/images/hero.jpg", imageAlt: "Evening view of an MGC development (representative image)", imagePosition: "30% center" },
-    { date: "December 2024", title: "Presidential Award Ceremony", image: "/images/portrait.jpg", imageAlt: "Portrait of Ch. Nouman Iftikhar", imagePosition: "center 20%" },
-    { date: "October 2024", title: "Picasso by MGC Launch", image: "/images/picasso.jpg", imageAlt: "Picasso by MGC, Phase 7, Bahria Town (project rendering)" },
-    { date: "August 2024", title: "MGC Annual Sports Gala" },
-    { date: "June 2024", title: "MGC Realtors Summit 2024" },
   ],
 };
 

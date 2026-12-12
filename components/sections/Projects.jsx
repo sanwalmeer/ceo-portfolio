@@ -2,17 +2,20 @@
 
 // 6. REAL ESTATE PROJECTS — "Selected Works" (Chapter V).
 //
-// Layout: the first project opens full-bleed and cinematic; the rest follow as an
-// asymmetric editorial sequence — alternating sides, different sizes and proportions,
-// overlapping vertically, with oversized outlined numbers and a gold centre "thread".
-// Filters are created automatically from each project's "type". Links open in a new tab.
+// Layout: an endless gallery ribbon. Tall portrait project images sit side by side (about four
+// on a desktop screen) and the whole row drifts slowly to the right, looping forever. Each image
+// is softly darkened with the project's name centred on it; hovering lifts the veil.
 //
-// Motion (GSAP + ScrollTrigger; all skipped for visitors who prefer reduced motion):
-//   • featured: the frame opens from an inset "aperture" as you scroll, image settles from a zoom
-//   • each project: image unveils upward through a mask, gold SVG rule draws, captions rise
-//   • parallax: images drift inside their frames; numbers and plates move at different speeds
-//   • mouse (desktop): a gold "View" cursor follows, frames tilt slightly in perspective
-import { useEffect, useRef, useState } from "react";
+// Interaction:
+//   • the row moves on its own and pauses while the pointer is over it (or a card has focus)
+//   • drag with the mouse, or swipe on touch screens, to move it yourself
+//   • the arrow buttons step one project at a time
+//   • clicking a project opens its page (new tab for external links)
+// Filters are created automatically from each project's "type". Content: `projects` in data/content.js.
+//
+// Motion: GSAP ticker drives the drift; arrow steps are GSAP tweens. The drift stops while the
+// section is off screen. Reduced motion → no automatic drift (drag and arrows still work).
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Photo from "../ui/Photo";
@@ -22,15 +25,7 @@ import { projects } from "../../data/content";
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Placement of the non-featured projects on desktop (repeats every 4).
-// col = grid columns, aspect = image proportion, pull = overlap with the plate above.
-const PATTERN = [
-  { side: "left", col: "lg:col-start-1 lg:col-span-6", aspect: "aspect-[4/5]", pull: "" },
-  { side: "right", col: "lg:col-start-8 lg:col-span-5", aspect: "aspect-[3/4]", pull: "lg:-mt-[22%]" },
-  { side: "left", col: "lg:col-start-2 lg:col-span-5", aspect: "aspect-square", pull: "lg:-mt-[20%]" },
-  { side: "right", col: "lg:col-start-7 lg:col-span-6", aspect: "aspect-[4/5]", pull: "lg:-mt-[18%]" },
-];
-const DRIFT = [40, -30, 25, -40]; // parallax distance (px) per pattern slot
+const SPEED = 38; // drift speed in px per second (positive = moving right)
 
 function linkProps(url) {
   if (!url) return {};
@@ -38,350 +33,234 @@ function linkProps(url) {
   return { href: url, ...(external && { target: "_blank", rel: "noopener noreferrer" }) };
 }
 
-const pad = (n) => String(n).padStart(2, "0");
-
-function FeaturedProject({ project, total }) {
-  const Wrapper = project.url ? "a" : "div";
-  const words = project.name.split(" ");
+// Official-looking "DELIVERED" seal for projects that have been handed over (delivered: true in content.js).
+// A rotated gold double-ring stamp with circular lettering and a check mark at its centre.
+function DeliveredSeal() {
+  const id = useId().replace(/:/g, "");
   return (
-    <div data-featured className="relative mt-14 lg:mt-20">
-      <Wrapper {...linkProps(project.url)} className="group/feat block focus-visible:outline-none">
-        <div data-mask className="relative h-[72svh] min-h-[440px] overflow-hidden lg:h-[88svh]">
-          <div data-img-inner className="absolute inset-0">
-            <Photo
-              src={project.image}
-              alt={`${project.name}, ${project.location}`}
-              caption={`Project photo — ${project.name}`}
-              tone="dark"
-              className="h-full w-full"
-              imgClassName="transition-transform duration-[1.6s] ease-luxe group-hover/feat:scale-[1.03]"
-              sizes="100vw"
-            />
-          </div>
-          <div className="absolute inset-0 bg-linear-to-t from-navy-deep via-navy-deep/25 to-transparent" />
-
-          <div className="absolute inset-x-0 bottom-0">
-            <div className="container-x flex items-end justify-between gap-8 pb-10 lg:pb-16">
-              <div>
-                <p data-feat-meta className="label text-gold">
-                  {pad(1)} / {pad(total)}
-                  {project.status && <span className="text-ivory/60"> — {project.status}</span>}
-                </p>
-                <h3 className="mt-4 font-serif text-[clamp(3rem,8vw,8rem)] leading-[0.95] tracking-[-0.02em] text-ivory">
-                  {words.map((w, i) => (
-                    <span key={i} className="mr-[0.2em] inline-block overflow-hidden pb-[0.06em] align-bottom">
-                      <span data-feat-word className="inline-block">
-                        {w}
-                      </span>
-                    </span>
-                  ))}
-                </h3>
-                <p data-feat-meta className="label mt-5 text-ivory/70">
-                  {[project.location, project.type, project.year].filter(Boolean).join(" · ")}
-                </p>
-              </div>
-              {project.url && (
-                <span
-                  data-feat-meta
-                  className="label hidden shrink-0 border border-ivory/40 px-6 py-3 text-ivory transition-colors duration-500 group-hover/feat:border-gold group-hover/feat:bg-gold group-hover/feat:text-navy group-focus-visible/feat:border-gold md:inline-block"
-                >
-                  View Project ↗
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
-      </Wrapper>
+    <div
+      role="img"
+      aria-label="Delivered"
+      className="pointer-events-none absolute right-4 top-4 z-10 h-24 w-24 -rotate-[14deg] drop-shadow-[0_6px_18px_rgba(0,0,0,0.55)] md:right-5 md:top-5 md:h-28 md:w-28"
+    >
+      <svg viewBox="0 0 120 120" className="h-full w-full text-gold" aria-hidden="true">
+        <defs>
+          <path id={`seal-${id}`} d="M60,60 m-41,0 a41,41 0 1,1 82,0 a41,41 0 1,1 -82,0" />
+        </defs>
+        <circle cx="60" cy="60" r="57" fill="rgb(7 16 28 / 0.72)" />
+        <circle cx="60" cy="60" r="55" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        <circle cx="60" cy="60" r="50" fill="none" stroke="currentColor" strokeWidth="0.6" strokeDasharray="1.5 2.5" />
+        <circle cx="60" cy="60" r="31" fill="none" stroke="currentColor" strokeWidth="0.8" />
+        <text fill="currentColor" fontSize="8.4" fontWeight="600" letterSpacing="2.6" fontFamily="var(--font-sans)">
+          <textPath href={`#seal-${id}`} startOffset="0">MGC DEVELOPMENTS · HANDED OVER ·</textPath>
+        </text>
+        <path d="M49 54 l7 7 l14 -15" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        <text x="60" y="76" textAnchor="middle" fill="currentColor" fontSize="9" fontWeight="700" letterSpacing="1.6" fontFamily="var(--font-sans)">
+          DELIVERED
+        </text>
+      </svg>
     </div>
   );
 }
 
-function ProjectPlate({ project, number, slot, first }) {
-  const p = PATTERN[slot];
-  const pull = slot === 0 && !first ? "lg:-mt-[14%]" : p.pull;
-  const Wrapper = project.url ? "a" : "div";
+function ProjectCard({ project, hidden, onClick }) {
+  const Tag = project.url ? "a" : "div";
   return (
-    <article data-plate data-slot={slot} className={`relative lg:grid lg:grid-cols-12 lg:gap-x-8 ${pull}`}>
-      <div className={`relative ${p.col}`}>
-        {/* oversized outlined number, half over the image edge (desktop) */}
-        <span
-          data-num
-          aria-hidden="true"
-          className={`text-outline pointer-events-none absolute top-[18%] z-10 hidden select-none font-serif text-[clamp(7rem,12vw,12rem)] leading-none lining-nums lg:block ${
-            p.side === "left" ? "-right-[0.45em]" : "-left-[0.55em]"
-          }`}
-        >
-          {pad(number)}
-        </span>
+    <li data-card aria-hidden={hidden || undefined} className="w-[78vw] shrink-0 sm:w-[46vw] lg:w-[22.5vw]">
+      <Tag
+        {...linkProps(project.url)}
+        tabIndex={hidden ? -1 : undefined}
+        draggable={false}
+        onClick={onClick}
+        className="group relative block aspect-[3/4] overflow-hidden bg-navy focus-visible:outline-none"
+      >
+        <Photo
+          src={project.image}
+          alt={hidden ? "" : `${project.name}, ${project.location}`}
+          caption={`Project photo — ${project.name}`}
+          tone="dark"
+          className="h-full w-full"
+          imgClassName="pointer-events-none transition-transform duration-[1.6s] ease-luxe group-hover:scale-[1.06] group-focus-visible:scale-[1.06]"
+          sizes="(min-width: 1024px) 23vw, (min-width: 640px) 46vw, 78vw"
+        />
 
-        <Wrapper {...linkProps(project.url)} className="group block focus-visible:outline-none">
-          <div data-plate-body>
-            <div data-mask className={`relative overflow-hidden ${p.aspect}`}>
-              <div data-img-inner className="absolute -inset-[7%]">
-                <Photo
-                  src={project.image}
-                  alt={`${project.name}, ${project.location}`}
-                  caption={`Project photo — ${project.name}`}
-                  tone="dark"
-                  className="h-full w-full"
-                  imgClassName="transition-transform duration-[1.6s] ease-luxe group-hover:scale-[1.04]"
-                  sizes="(min-width: 1024px) 50vw, 100vw"
-                />
-              </div>
-              {/* hover: details rise from the bottom */}
-              <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/75 via-black/10 to-transparent opacity-0 transition-opacity duration-700 group-hover:opacity-100 group-focus-visible:opacity-100" />
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 flex translate-y-4 items-end justify-between gap-4 p-6 opacity-0 transition-[opacity,translate] duration-700 ease-luxe group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 lg:p-8">
-                <div>
-                  {project.status && <p className="label text-gold">{project.status}</p>}
-                  <p className="mt-2 text-sm text-ivory/85">{project.location}</p>
-                </div>
-                {project.url && <span className="label text-ivory">View ↗</span>}
-              </div>
-            </div>
+        {/* veil — lifts on hover */}
+        <div className="pointer-events-none absolute inset-0 bg-navy-deep/55 transition-colors duration-700 group-hover:bg-navy-deep/25 group-focus-visible:bg-navy-deep/25" />
+        <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/50 via-transparent to-transparent" />
 
-            {/* caption */}
-            <div className="mt-6 flex items-start gap-5">
-              <span data-cap className="label pt-0.5 text-gold">
-                {pad(number)}
-              </span>
-              <div className="min-w-0 flex-1">
-                <svg aria-hidden="true" className="block h-px w-full overflow-visible" viewBox="0 0 100 1" preserveAspectRatio="none">
-                  <line
-                    data-line
-                    x1="0"
-                    y1="0.5"
-                    x2="100"
-                    y2="0.5"
-                    pathLength="1"
-                    strokeDasharray="1"
-                    strokeDashoffset="0"
-                    className="stroke-gold/40 transition-[stroke] duration-500 group-hover:stroke-gold"
-                  />
-                </svg>
-                <div className="flex items-start justify-between gap-4">
-                  <div className="overflow-hidden">
-                    <h3
-                      data-cap
-                      className="mt-5 font-serif text-3xl leading-tight text-ivory transition-colors duration-500 group-hover:text-gold lg:text-4xl"
-                    >
-                      {project.name}
-                    </h3>
-                  </div>
-                  {project.status && (
-                    <span data-cap className="label mt-7 shrink-0 text-gold/80">
-                      {project.status}
-                    </span>
-                  )}
-                </div>
-                <div className="overflow-hidden">
-                  <p data-cap className="label mt-3 text-stone">
-                    {[project.location, project.type, project.year].filter(Boolean).join(" · ")}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </Wrapper>
-      </div>
-    </article>
+        {project.delivered && <DeliveredSeal />}
+
+        {/* centred title */}
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
+          {project.status && <p className="label text-gold">{project.status}</p>}
+          <h3 className="mt-4 font-serif text-3xl leading-[1.05] text-ivory md:text-4xl xl:text-[2.6rem]">{project.name}</h3>
+          <span className="mt-5 block h-px w-12 bg-gold transition-[width] duration-700 ease-luxe group-hover:w-24 group-focus-visible:w-24" />
+          <p className="label mt-5 text-ivory/75">{project.location}</p>
+        </div>
+
+        {/* bottom: type + link, revealed on hover */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex translate-y-3 items-center justify-between gap-4 p-5 opacity-0 transition-[opacity,translate] duration-700 ease-luxe group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 lg:p-6">
+          <span className="label text-ivory/70">{project.type}</span>
+          {project.url && <span className="label text-ivory">View Project ↗</span>}
+        </div>
+      </Tag>
+    </li>
+  );
+}
+
+function ArrowButton({ dir, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={dir === "prev" ? "Previous project" : "Next project"}
+      className="group/arrow relative grid h-12 w-12 place-items-center overflow-hidden rounded-full border border-ivory/25 text-ivory transition-colors duration-500 hover:border-gold focus-visible:border-gold md:h-14 md:w-14"
+    >
+      <span className="absolute inset-0 scale-0 rounded-full bg-gold transition-transform duration-500 ease-luxe group-hover/arrow:scale-100 group-focus-visible/arrow:scale-100" />
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        className={`relative h-5 w-5 transition-colors duration-500 group-hover/arrow:text-navy group-focus-visible/arrow:text-navy ${
+          dir === "prev" ? "rotate-180" : ""
+        }`}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.25"
+      >
+        <path d="M4 12h15M13 6l6 6-6 6" />
+      </svg>
+    </button>
   );
 }
 
 export default function Projects() {
   const [filter, setFilter] = useState("All");
   const rootRef = useRef(null);
-  const cursorRef = useRef(null);
+  const viewportRef = useRef(null);
+  const trackRef = useRef(null);
+  const motion = useRef({ pos: 0, setW: 0, step: 0, hover: false, focus: false, dragging: false, stepping: false, visible: true });
+  const drag = useRef(null);
 
   const items = projects.items.filter((p) => p.name);
   const types = ["All", ...new Set(items.map((p) => p.type).filter(Boolean))];
-  const [featured, ...others] = items;
-  const showFeatured = filter === "All";
-  const plates = showFeatured ? others : items.filter((p) => p.type === filter);
+  const shown = filter === "All" ? items : items.filter((p) => p.type === filter);
+  // Enough copies of the row to always cover the widest screens while looping.
+  const copies = Math.max(3, Math.ceil(12 / Math.max(shown.length, 1)));
 
+  const render = useCallback(() => {
+    const m = motion.current;
+    if (!trackRef.current || !m.setW) return;
+    const x = gsap.utils.wrap(-m.setW, 0, m.pos);
+    gsap.set(trackRef.current, { x });
+  }, []);
+
+  // Measure the width of one copy of the row (and one card step).
+  const measure = useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const cards = track.querySelectorAll("[data-card]");
+    if (!cards.length) return;
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+    const step = cards[0].offsetWidth + gap;
+    const m = motion.current;
+    m.step = step;
+    m.setW = step * shown.length;
+    render();
+  }, [shown.length, render]);
+
+  // Drift loop
+  useEffect(() => {
+    const m = motion.current;
+    m.pos = 0;
+    measure();
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const tick = (_t, dt) => {
+      if (!reduce.matches && m.visible && !m.hover && !m.focus && !m.dragging && !m.stepping) {
+        m.pos += (SPEED * Math.min(dt, 64)) / 1000;
+        render();
+      }
+    };
+    gsap.ticker.add(tick);
+
+    const io = new IntersectionObserver(([entry]) => (m.visible = entry.isIntersecting), { rootMargin: "100px" });
+    if (viewportRef.current) io.observe(viewportRef.current);
+    window.addEventListener("resize", measure);
+    return () => {
+      gsap.ticker.remove(tick);
+      io.disconnect();
+      window.removeEventListener("resize", measure);
+      gsap.killTweensOf(m);
+    };
+  }, [filter, measure, render]);
+
+  // Entrance: cards rise in one after another
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    const q = gsap.utils.selector(root);
     const mm = gsap.matchMedia();
-
-    mm.add(
-      {
-        motion: "(prefers-reduced-motion: no-preference)",
-        desktop: "(min-width: 1024px)",
-        fine: "(hover: hover) and (pointer: fine)",
-      },
-      (ctx) => {
-        const { motion, desktop, fine } = ctx.conditions;
-        if (!motion) return;
-        const cleanups = [];
-
-        // 1. Featured: aperture opens with scroll, image settles from a zoom, title rises
-        const feat = q("[data-featured]")[0];
-        if (feat) {
-          gsap.fromTo(
-            feat.querySelector("[data-mask]"),
-            { clipPath: "inset(16% 10% 16% 10%)" },
-            {
-              clipPath: "inset(0% 0% 0% 0%)",
-              ease: "none",
-              scrollTrigger: { trigger: feat, start: "top 95%", end: "top 20%", scrub: 0.6 },
-            }
-          );
-          gsap.fromTo(
-            feat.querySelector("[data-img-inner]"),
-            { scale: 1.28 },
-            { scale: 1, ease: "none", scrollTrigger: { trigger: feat, start: "top bottom", end: "bottom top", scrub: true } }
-          );
-          const titleTrigger = { trigger: feat, start: "top 35%", once: true };
-          gsap.from(feat.querySelectorAll("[data-feat-word]"), {
-            yPercent: 110,
-            duration: 1.3,
-            ease: "power4.out",
-            stagger: 0.08,
-            scrollTrigger: titleTrigger,
-          });
-          gsap.from(feat.querySelectorAll("[data-feat-meta]"), {
-            opacity: 0,
-            y: 16,
-            duration: 1,
-            delay: 0.25,
-            stagger: 0.1,
-            ease: "power3.out",
-            scrollTrigger: { ...titleTrigger },
-          });
-        }
-
-        // 2. Each project plate
-        q("[data-plate]").forEach((plate) => {
-          const slot = Number(plate.dataset.slot) || 0;
-          const mask = plate.querySelector("[data-mask]");
-          const inner = plate.querySelector("[data-img-inner]");
-
-          gsap
-            .timeline({ scrollTrigger: { trigger: plate, start: "top 85%", once: true } })
-            .fromTo(mask, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.5, ease: "expo.inOut" })
-            .from(inner, { scale: 1.3, duration: 2, ease: "expo.out" }, 0.15)
-            .from(plate.querySelectorAll("[data-line]"), { strokeDashoffset: 1, duration: 1.4, ease: "expo.out" }, 0.7)
-            .from(plate.querySelectorAll("[data-cap]"), { yPercent: 100, opacity: 0, duration: 1, stagger: 0.08, ease: "power3.out" }, 0.8);
-
-          const scrub = { trigger: plate, start: "top bottom", end: "bottom top", scrub: true };
-          // image drifts inside its frame
-          gsap.fromTo(inner, { yPercent: -5 }, { yPercent: 5, ease: "none", scrollTrigger: scrub });
-
-          if (desktop) {
-            // plates and numbers move at different speeds → layered depth
-            gsap.fromTo(plate.querySelector("[data-plate-body]"), { y: DRIFT[slot] }, { y: -DRIFT[slot], ease: "none", scrollTrigger: { ...scrub } });
-            const num = plate.querySelector("[data-num]");
-            if (num) gsap.fromTo(num, { yPercent: 35 }, { yPercent: -35, ease: "none", scrollTrigger: { ...scrub } });
-          }
-        });
-
-        // 3. Gold centre thread draws as you move through the projects (desktop)
-        if (desktop) {
-          const thread = q("[data-thread]")[0];
-          if (thread) {
-            gsap.fromTo(
-              thread,
-              { scaleY: 0 },
-              { scaleY: 1, ease: "none", scrollTrigger: { trigger: q("[data-plates]")[0], start: "top 75%", end: "bottom 75%", scrub: true } }
-            );
-          }
-        }
-
-        // 4. Mouse: "View" cursor + subtle perspective tilt (desktop, mouse only)
-        if (desktop && fine) {
-          const cursor = cursorRef.current;
-          gsap.set(cursor, { xPercent: -50, yPercent: -50, scale: 0, opacity: 0 });
-          const cx = gsap.quickTo(cursor, "x", { duration: 0.5, ease: "power3.out" });
-          const cy = gsap.quickTo(cursor, "y", { duration: 0.5, ease: "power3.out" });
-
-          // The cursor shows only while the pointer is really over a project image in this section.
-          // Checked on mouse move AND on scroll, so it never stays stuck on screen (e.g. after
-          // scrolling with the wheel, or returning from a project opened in a new tab).
-          let px = -1;
-          let py = -1;
-          let visible = false;
-          const setVisible = (v) => {
-            if (v === visible) return;
-            visible = v;
-            gsap.to(cursor, { scale: v ? 1 : 0, opacity: v ? 1 : 0, duration: v ? 0.45 : 0.3, ease: "power3.out", overwrite: "auto" });
-          };
-          const overImage = (el) => Boolean(el && root.contains(el) && el.closest("[data-mask]"));
-          const onMove = (e) => {
-            px = e.clientX;
-            py = e.clientY;
-            if (!visible) gsap.set(cursor, { x: px, y: py });
-            cx(px);
-            cy(py);
-            setVisible(overImage(e.target));
-          };
-          let raf = 0;
-          const onScroll = () => {
-            if (raf || px < 0) return;
-            raf = requestAnimationFrame(() => {
-              raf = 0;
-              setVisible(overImage(document.elementFromPoint(px, py)));
-            });
-          };
-          const hide = () => setVisible(false);
-          const onVisibility = () => document.hidden && hide();
-          window.addEventListener("mousemove", onMove, { passive: true });
-          window.addEventListener("scroll", onScroll, { passive: true });
-          window.addEventListener("blur", hide);
-          document.addEventListener("visibilitychange", onVisibility);
-          document.documentElement.addEventListener("mouseleave", hide);
-          cleanups.push(() => {
-            cancelAnimationFrame(raf);
-            window.removeEventListener("mousemove", onMove);
-            window.removeEventListener("scroll", onScroll);
-            window.removeEventListener("blur", hide);
-            document.removeEventListener("visibilitychange", onVisibility);
-            document.documentElement.removeEventListener("mouseleave", hide);
-            gsap.set(cursor, { scale: 0, opacity: 0 });
-          });
-
-          q("[data-mask]").forEach((mask) => {
-            const inner = mask.querySelector("[data-img-inner]");
-            const opts = { duration: 0.8, ease: "power3.out" };
-            const rx = gsap.quickTo(mask, "rotationX", opts);
-            const ry = gsap.quickTo(mask, "rotationY", opts);
-            const ix = gsap.quickTo(inner, "x", opts);
-            const iy = gsap.quickTo(inner, "y", opts);
-            gsap.set(mask, { transformPerspective: 1200 });
-            const tilt = mask.closest("[data-featured]") ? 1.2 : 3; // the big frame tilts less
-
-            const move = (e) => {
-              const r = mask.getBoundingClientRect();
-              const dx = (e.clientX - r.left) / r.width - 0.5;
-              const dy = (e.clientY - r.top) / r.height - 0.5;
-              ry(dx * tilt);
-              rx(-dy * tilt);
-              ix(-dx * 18);
-              iy(-dy * 18);
-            };
-            const leave = () => {
-              rx(0);
-              ry(0);
-              ix(0);
-              iy(0);
-            };
-            mask.addEventListener("mousemove", move);
-            mask.addEventListener("mouseleave", leave);
-            cleanups.push(() => {
-              mask.removeEventListener("mousemove", move);
-              mask.removeEventListener("mouseleave", leave);
-            });
-          });
-        }
-
-        return () => cleanups.forEach((fn) => fn());
-      }
-    );
-
-    // The section's height changes with the filter, so later sections' triggers need fresh positions.
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.from(root.querySelectorAll("[data-card] > *"), {
+        yPercent: 12,
+        opacity: 0,
+        duration: 1.4,
+        ease: "expo.out",
+        stagger: 0.07,
+        clearProps: "transform,opacity",
+        scrollTrigger: { trigger: viewportRef.current, start: "top 85%", once: true },
+      });
+    });
     ScrollTrigger.refresh();
     return () => mm.revert();
   }, [filter]);
+
+  // Arrow buttons: glide exactly one card
+  const stepBy = (dir) => {
+    const m = motion.current;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    m.stepping = true;
+    gsap.to(m, {
+      pos: Math.round(m.pos / m.step) * m.step + dir * m.step,
+      duration: reduce ? 0 : 1,
+      ease: "power3.inOut",
+      overwrite: true,
+      onUpdate: render,
+      onComplete: () => (m.stepping = false),
+    });
+  };
+
+  // Drag / swipe
+  const onPointerDown = (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    gsap.killTweensOf(motion.current);
+    motion.current.stepping = false;
+    drag.current = { x: e.clientX, y: e.clientY, last: e.clientX, moved: false, axis: null };
+  };
+  const onPointerMove = (e) => {
+    const d = drag.current;
+    if (!d) return;
+    if (!d.axis) {
+      const dx = Math.abs(e.clientX - d.x);
+      const dy = Math.abs(e.clientY - d.y);
+      if (dx < 6 && dy < 6) return;
+      d.axis = dx > dy ? "x" : "y";
+      if (d.axis === "x") {
+        motion.current.dragging = true;
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+      }
+    }
+    if (d.axis !== "x") return;
+    d.moved = true;
+    motion.current.pos += e.clientX - d.last;
+    d.last = e.clientX;
+    render();
+  };
+  const endDrag = () => {
+    motion.current.dragging = false;
+    setTimeout(() => (drag.current = null), 0); // keep `moved` for the click that follows
+  };
+  const onCardClick = (e) => {
+    if (drag.current?.moved) e.preventDefault();
+  };
 
   if (!items.length) return null;
 
@@ -389,85 +268,84 @@ export default function Projects() {
     <section
       id="projects"
       ref={rootRef}
-      className="grain relative overflow-hidden border-t border-gold/15 bg-navy-deep pt-12 pb-10 text-ivory md:pt-14 md:pb-12 lg:pt-16 lg:pb-12"
+      className="grain relative overflow-hidden border-t border-gold/15 bg-navy-deep pt-10 pb-8 text-ivory md:pt-12 md:pb-10 lg:pt-12 lg:pb-10"
     >
       {/* Header */}
       <div className="container-x">
         <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
-          <div>
+          <div className="min-w-0">
             <SectionLabel chapter="V">Selected Works</SectionLabel>
             <RevealText as="h2" className="mt-5 max-w-2xl font-serif text-4xl leading-[1.08] md:text-5xl lg:text-6xl">
               {projects.heading}
             </RevealText>
           </div>
 
-          <div className="lg:max-w-[50%] lg:text-right">
-            <p className="label text-stone">
-              <span className="text-gold">{pad(items.length)}</span> Projects
-            </p>
-            {/* Filters */}
-            <div
-              role="group"
-              aria-label="Filter projects by type"
-              className="no-scrollbar -mx-6 mt-5 flex gap-x-7 gap-y-1 overflow-x-auto px-6 md:mx-0 md:flex-wrap md:px-0 lg:justify-end"
-            >
-              {types.map((type) => {
-                const active = filter === type;
-                return (
-                  <button
-                    key={type}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setFilter(type)}
-                    className={`label group/f relative shrink-0 py-2 transition-colors duration-300 ${
-                      active ? "text-gold" : "text-ivory/50 hover:text-ivory"
+          {/* Filters */}
+          <div
+            role="group"
+            aria-label="Filter projects by type"
+            className="no-scrollbar -mx-6 flex gap-x-7 gap-y-1 overflow-x-auto px-6 md:mx-0 md:flex-wrap md:px-0 lg:max-w-[60%] lg:justify-end xl:max-w-none xl:shrink-0 xl:flex-nowrap"
+          >
+            {types.map((type) => {
+              const on = filter === type;
+              return (
+                <button
+                  key={type}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setFilter(type)}
+                  className={`label group/f relative shrink-0 py-2 transition-colors duration-300 ${
+                    on ? "text-gold" : "text-ivory/55 hover:text-ivory"
+                  }`}
+                >
+                  {type}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute inset-x-0 bottom-0 h-px origin-left bg-gold transition-transform duration-500 ease-luxe ${
+                      on ? "scale-x-100" : "scale-x-0 group-hover/f:scale-x-100"
                     }`}
-                  >
-                    {type}
-                    <span
-                      aria-hidden="true"
-                      className={`absolute inset-x-0 bottom-0 h-px origin-left bg-gold transition-transform duration-500 ease-luxe ${
-                        active ? "scale-x-100" : "scale-x-0 group-hover/f:scale-x-100"
-                      }`}
-                    />
-                  </button>
-                );
-              })}
-            </div>
+                  />
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
 
-      {/* Featured — full bleed */}
-      {showFeatured && featured && <FeaturedProject project={featured} total={items.length} />}
-
-      {/* The sequence */}
-      <div data-plates className="container-x relative mt-20 lg:mt-32">
-        <span
-          data-thread
-          aria-hidden="true"
-          className="absolute left-1/2 top-0 hidden h-full w-px origin-top bg-gold/15 lg:block"
-        />
-        <div className="flex flex-col gap-16 lg:gap-0">
-          {plates.map((project, i) => (
-            <ProjectPlate
-              key={`${filter}-${project.name}`}
-              project={project}
-              number={items.indexOf(project) + 1}
-              slot={i % PATTERN.length}
-              first={i === 0}
-            />
-          ))}
-        </div>
+      {/* Ribbon */}
+      <div
+        ref={viewportRef}
+        role="region"
+        aria-label="Projects — drag or swipe to browse"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onMouseEnter={() => (motion.current.hover = true)}
+        onMouseLeave={() => (motion.current.hover = false)}
+        onFocus={() => (motion.current.focus = true)}
+        onBlur={() => (motion.current.focus = false)}
+        className="mt-12 cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing lg:mt-16"
+      >
+        <ul ref={trackRef} className="flex w-max gap-4 will-change-transform md:gap-6">
+          {Array.from({ length: copies }).flatMap((_, c) =>
+            shown.map((project) => (
+              <ProjectCard key={`${filter}-${c}-${project.name}`} project={project} hidden={c > 0} onClick={onCardClick} />
+            ))
+          )}
+        </ul>
       </div>
 
-      {/* Custom cursor (desktop, mouse only — positioned by GSAP) */}
-      <div
-        ref={cursorRef}
-        aria-hidden="true"
-        className="pointer-events-none fixed left-0 top-0 z-50 hidden h-24 w-24 items-center justify-center rounded-full bg-gold text-navy opacity-0 lg:flex"
-      >
-        <span className="label">View</span>
+      {/* Controls */}
+      <div className="container-x mt-8 flex items-center justify-between gap-6 lg:mt-10">
+        <p className="label text-ivory/50">
+          <span className="text-gold">{String(shown.length).padStart(2, "0")}</span> Projects
+          <span className="hidden sm:inline"> — drag to explore</span>
+        </p>
+        <div className="flex gap-3">
+          <ArrowButton dir="prev" onClick={() => stepBy(1)} />
+          <ArrowButton dir="next" onClick={() => stepBy(-1)} />
+        </div>
       </div>
     </section>
   );

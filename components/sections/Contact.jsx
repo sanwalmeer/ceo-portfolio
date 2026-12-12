@@ -107,7 +107,7 @@ export default function Contact() {
   ];
 
   return (
-    <section id="contact" className="grain bg-navy pt-12 pb-10 md:pt-14 md:pb-12 lg:pt-16 lg:pb-12">
+    <section id="contact" className="grain bg-navy pt-10 pb-8 md:pt-12 md:pb-10 lg:pt-12 lg:pb-10">
       <div className="container-x grid gap-16 lg:grid-cols-12 lg:gap-8">
         {/* Left: heading + contact details */}
         <div className="min-w-0 lg:col-span-5">

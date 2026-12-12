@@ -26,16 +26,16 @@ export default function Philosophy() {
   }, []);
 
   return (
-    <section className="grain bg-navy pt-12 pb-10 md:pt-14 md:pb-12 lg:pt-16 lg:pb-12">
+    <section className="grain bg-navy pt-10 pb-8 md:pt-12 md:pb-10 lg:pt-12 lg:pb-10">
       <div className="container-x">
         <SectionLabel chapter="II">
           Leadership Philosophy
         </SectionLabel>
 
-        <blockquote className="mt-10 w-full font-serif text-[clamp(1.875rem,3.6vw,3.4rem)] font-normal italic leading-[1.35] text-ivory">
+        <blockquote className="mt-8 w-full font-sans text-[clamp(1.25rem,2.1vw,2.125rem)] font-light leading-[1.5] tracking-[-0.01em] text-ivory">
           <span className="text-gold">“</span>
           {displayedText}
-          <span className="ml-1 inline-block h-7 w-px animate-pulse bg-gold align-middle" />
+          <span className="ml-1 inline-block h-[0.9em] w-px animate-pulse bg-gold align-middle" />
           <span className="text-gold">”</span>
         </blockquote>
 

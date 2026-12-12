@@ -1,17 +1,23 @@
 "use client";
 
-// 1. HERO — full-screen cinematic opening with the CEO's name and thesis.
+// 1. HERO — executive two-column composition.
+//
+// Desktop: a clear reading column on the left (label → name → gold rule → thesis → roles → buttons,
+// with the flagship project as a small floating card over the portrait), and the CEO's portrait anchored to the
+// right edge of the page, its edges dissolving into the charcoal background. A single vertical
+// label runs along the right edge.
+// Phones/tablets: the same content stacks — label, name, portrait, thesis, buttons.
 //
 // Motion (GSAP only; skipped entirely for visitors who prefer reduced motion):
-//   • intro: the image opens from a framed "aperture" to full screen, gradients settle in,
-//     the gold rule draws, the name rises word by word, then thesis, buttons and scroll cue
-//   • scroll: the image drifts slower than the page (parallax) while the text lifts and fades
-//   • buttons (mouse only): a fill sweeps across on hover and the button leans toward the cursor
+//   • intro: navigation glides down, portrait rises through a mask and slowly settles from a zoom,
+//     the name lines rise, details fade in, the flagship photograph wipes open
+//   • scroll: the portrait lifts gently and the text column fades away
+//   • mouse (desktop): the portrait shifts gently against the pointer; buttons lean toward it
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Photo from "../ui/Photo";
-import { hero, site } from "../../data/content";
+import { hero, introduction, projects, site } from "../../data/content";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -22,10 +28,9 @@ function HeroCta({ href, children, solid = false }) {
       href={href}
       data-magnetic
       className={`group/cta label relative inline-flex items-center justify-center gap-3 overflow-hidden px-7 py-4 transition-colors duration-500 ease-luxe focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-gold ${
-        solid ? "bg-gold text-navy" : "border border-gold/70 text-gold hover:text-navy"
+        solid ? "bg-gold text-navy" : "border border-ivory/30 text-ivory hover:border-gold hover:text-navy"
       }`}
     >
-      {/* fill that sweeps in from the left on hover */}
       <span
         aria-hidden="true"
         className={`absolute inset-0 origin-left scale-x-0 transition-transform duration-700 ease-luxe group-hover/cta:scale-x-100 ${
@@ -33,19 +38,33 @@ function HeroCta({ href, children, solid = false }) {
         }`}
       />
       <span className="relative">{children}</span>
-      <span
-        aria-hidden="true"
-        className="relative inline-block transition-transform duration-500 ease-luxe group-hover/cta:translate-x-1"
-      >
+      <span aria-hidden="true" className="relative inline-block transition-transform duration-500 ease-luxe group-hover/cta:translate-x-1">
         →
       </span>
     </a>
   );
 }
 
+// One line of the name; each rises out of its own mask during the intro.
+function NameLine({ text, second = false }) {
+  if (!text) return null;
+  return (
+    <span data-hero-name={second ? "2" : "1"} className="block overflow-hidden pb-[0.08em]">
+      <span
+        data-hero-line
+        className={`block whitespace-nowrap ${second ? "font-light italic text-ivory/90" : "font-semibold text-ivory"}`}
+      >
+        {text}
+      </span>
+    </span>
+  );
+}
+
 export default function Hero() {
   const ref = useRef(null);
-  const words = site.name.split(" ");
+  const parts = site.name.split(" ");
+  const lines = parts.length > 1 ? [parts.slice(0, -1).join(" "), parts.at(-1)] : [site.name];
+  const flagship = projects.items[0];
 
   useEffect(() => {
     const root = ref.current;
@@ -55,44 +74,62 @@ export default function Hero() {
     mm.add(
       {
         motion: "(prefers-reduced-motion: no-preference)",
+        desktop: "(min-width: 1024px)",
         fine: "(hover: hover) and (pointer: fine)",
       },
       (ctx) => {
-        const { motion, fine } = ctx.conditions;
+        const { motion, desktop, fine } = ctx.conditions;
         if (!motion) return;
+        const cleanups = [];
+        const header = document.querySelector("header");
 
-        // 1. Cinematic intro
-        gsap
-          .timeline({ defaults: { ease: "power4.out" } })
-          .fromTo(
-            q("[data-hero-bg]"),
-            { clipPath: "inset(14% 12% 14% 12%)", scale: 1.22 },
-            { clipPath: "inset(0% 0% 0% 0%)", scale: 1, duration: 1.9, ease: "expo.inOut" }
-          )
-          .from(q("[data-hero-shade]"), { opacity: 0, duration: 1.6, ease: "power2.out" }, 0.5)
-          .from(q("[data-hero-rule]"), { scaleX: 0, duration: 1.2, ease: "expo.out" }, 0.6)
-          .from(q("[data-hero-label]"), { yPercent: 110, duration: 1 }, 0.7)
-          .from(q("[data-hero-word]"), { yPercent: 115, skewY: 6, duration: 1.4, stagger: 0.09 }, 0.75)
+        // 1. Intro
+        const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
+        if (header) tl.from(header, { yPercent: -100, opacity: 0, duration: 1.2, ease: "expo.out", clearProps: "transform,opacity" }, 1.1);
+        tl.fromTo(
+          q("[data-hero-mask]"),
+          { clipPath: "inset(100% 0% 0% 0%)" },
+          { clipPath: "inset(0% 0% 0% 0%)", duration: 1.8, ease: "expo.inOut" },
+          0
+        )
+          .fromTo(q("[data-hero-zoom]"), { scale: 1.18 }, { scale: 1, duration: 5, ease: "power2.out" }, 0.1)
+          .from(q("[data-hero-name=\"1\"] [data-hero-line]"), { yPercent: 105, duration: 1.4 }, 0.6)
+          .from(q("[data-hero-name=\"2\"] [data-hero-line]"), { yPercent: 105, duration: 1.4 }, 0.75)
+          .from(q("[data-hero-fade]"), { opacity: 0, y: 18, duration: 1.1, stagger: 0.1 }, 1.0)
+          .from(q("[data-hero-rule]"), { scaleX: 0, transformOrigin: "left center", duration: 1.2, ease: "expo.inOut" }, 1.05)
           .from(q("[data-hero-thesis]"), { yPercent: 105, duration: 1.2 }, 1.15)
-          .from(q("[data-hero-cta]"), { y: 24, opacity: 0, duration: 1, stagger: 0.12 }, 1.4)
-          .from(q("[data-hero-cue]"), { opacity: 0, y: 12, duration: 1 }, 1.8);
+          .from(q("[data-hero-cta]"), { y: 20, opacity: 0, duration: 1, stagger: 0.1 }, 1.4)
+          .fromTo(
+            q("[data-hero-inset]"),
+            { clipPath: "inset(0% 100% 0% 0%)" },
+            { clipPath: "inset(0% 0% 0% 0%)", duration: 1.4, ease: "expo.inOut" },
+            1.5
+          );
 
-        // start values are now applied, so the text can be shown
+        // start values are applied, so the content can be shown
         root.removeAttribute("data-hero-init");
 
-        // 2. Scroll: image drifts (parallax), text lifts and fades
+        // 2. Scroll: portrait lifts, text column fades away
         gsap
           .timeline({
             scrollTrigger: { trigger: root, start: "top top", end: "bottom top", scrub: true },
             defaults: { ease: "none" },
           })
-          .to(q("[data-hero-parallax]"), { yPercent: 12, duration: 1 }, 0)
-          .to(q("[data-hero-content]"), { y: -90, duration: 1 }, 0)
-          .to(q("[data-hero-content]"), { opacity: 0, duration: 0.55 }, 0.15);
+          .to(q("[data-hero-figure]"), { yPercent: desktop ? -6 : -4 }, 0)
+          .to(q("[data-hero-details]"), { opacity: 0, y: -50, duration: 0.6 }, 0);
 
-        // 3. Magnetic buttons (mouse only)
-        if (fine) {
-          const cleanups = q("[data-magnetic]").map((el) => {
+        // 3. Mouse depth + magnetic buttons
+        if (desktop && fine) {
+          const fx = gsap.quickTo(q("[data-hero-drift]"), "x", { duration: 1.4, ease: "power3.out" });
+          const fy = gsap.quickTo(q("[data-hero-drift]"), "y", { duration: 1.4, ease: "power3.out" });
+          const onMove = (e) => {
+            fx((e.clientX / window.innerWidth - 0.5) * -14);
+            fy((e.clientY / window.innerHeight - 0.5) * -8);
+          };
+          root.addEventListener("mousemove", onMove);
+          cleanups.push(() => root.removeEventListener("mousemove", onMove));
+
+          q("[data-magnetic]").forEach((el) => {
             const xTo = gsap.quickTo(el, "x", { duration: 0.6, ease: "power3.out" });
             const yTo = gsap.quickTo(el, "y", { duration: 0.6, ease: "power3.out" });
             const move = (e) => {
@@ -106,90 +143,143 @@ export default function Hero() {
             };
             el.addEventListener("mousemove", move);
             el.addEventListener("mouseleave", leave);
-            return () => {
+            cleanups.push(() => {
               el.removeEventListener("mousemove", move);
               el.removeEventListener("mouseleave", leave);
-            };
+            });
           });
-          return () => cleanups.forEach((fn) => fn());
         }
+        return () => cleanups.forEach((fn) => fn());
       }
     );
     return () => mm.revert();
   }, []);
 
+  // Portrait edges dissolve into the page (top, bottom and both sides).
+  const dissolve = {
+    WebkitMaskImage:
+      "linear-gradient(to bottom, transparent 0%, #000 18%, #000 66%, transparent 98%), linear-gradient(to right, transparent 0%, #000 18%, #000 86%, transparent 100%)",
+    WebkitMaskComposite: "source-in",
+    maskImage:
+      "linear-gradient(to bottom, transparent 0%, #000 18%, #000 66%, transparent 98%), linear-gradient(to right, transparent 0%, #000 18%, #000 86%, transparent 100%)",
+    maskComposite: "intersect",
+  };
+
+  const roles = introduction.roles?.join(", ").replace(/, ([^,]*)$/, " & $1");
+
   return (
-    <section id="top" ref={ref} data-hero-init="" className="relative h-[100svh] min-h-[640px] overflow-hidden bg-navy">
-      {/* Keep the text hidden until the intro starts (prevents a flash before JavaScript loads).
-          Safety net: if the script never runs, the text appears by itself after 3 seconds.
+    <section
+      id="top"
+      ref={ref}
+      data-hero-init=""
+      className="grain relative overflow-hidden bg-charcoal text-ivory lg:h-[85svh] lg:min-h-[640px]"
+    >
+      {/* Keep the content hidden until the intro starts (prevents a flash before JavaScript loads).
+          Safety net: if the script never runs, it appears by itself after 3 seconds.
           Visitors with reduced motion or without JavaScript always see it immediately. */}
-      <style>{`@media (prefers-reduced-motion: no-preference){[data-hero-init] [data-hero-content],[data-hero-init] [data-hero-cue]{visibility:hidden;animation:hero-text-fallback 0s linear 3s forwards}}@keyframes hero-text-fallback{to{visibility:visible}}`}</style>
+      <style>{`@media (prefers-reduced-motion: no-preference){[data-hero-init] [data-hero-hide]{visibility:hidden;animation:hero-text-fallback 0s linear 3s forwards}}@keyframes hero-text-fallback{to{visibility:visible}}`}</style>
       <noscript>
-        <style>{`[data-hero-init] [data-hero-content],[data-hero-init] [data-hero-cue]{visibility:visible !important}`}</style>
+        <style>{`[data-hero-init] [data-hero-hide]{visibility:visible !important}`}</style>
       </noscript>
-      {/* Background image. On phones it is aligned right so the flagship tower stays in view.
-          Outer layer = intro reveal; inner (taller) layer = scroll parallax. */}
-      <div data-hero-bg className="absolute inset-0 overflow-hidden">
-        <div data-hero-parallax className="absolute inset-x-0 top-0 h-[115%]">
-          <Photo
-            src={hero.image}
-            alt={`Flagship project by ${site.company}`}
-            caption="Hero image — flagship project (wide, cinematic)"
-            tone="dark"
-            className="h-full w-full"
-            imgClassName="object-[66%_center] md:object-center"
-            priority
-          />
-        </div>
-      </div>
-      {/* Gradients so text is always readable: from the bottom, and from the left where the name sits */}
-      <div data-hero-shade className="absolute inset-0 bg-linear-to-t from-navy via-navy/45 to-navy/25" />
-      <div data-hero-shade className="absolute inset-0 bg-linear-to-r from-navy/75 via-navy/25 to-transparent" />
 
-      <div data-hero-content className="container-x relative z-10 flex h-full flex-col justify-end pb-16 lg:pb-24">
-        <div className="flex items-center gap-4">
-          <span data-hero-rule aria-hidden="true" className="h-px w-10 origin-left bg-gold/70" />
-          <span className="block overflow-hidden">
-            <p data-hero-label className="label text-gold">
-              {hero.label}
-            </p>
-          </span>
-        </div>
+      {/* Vertical edge label (desktop) */}
+      <p data-hero-fade data-hero-hide className="label absolute right-6 top-1/2 z-30 hidden -translate-y-1/2 text-ivory/40 [writing-mode:vertical-rl] lg:block">
+        {site.company} — Rawalpindi · Islamabad
+      </p>
 
-        <h1 className="mt-6 font-serif text-[clamp(3.25rem,10vw,9rem)] leading-[0.92] tracking-[-0.02em] text-ivory">
-          {words.map((word, i) => (
-            <span key={i} className="mr-[0.22em] inline-block overflow-hidden pb-[0.08em] align-bottom">
-              <span data-hero-word className="inline-block origin-bottom-left">
-                {word}
+      <div className="container-x relative flex flex-col pb-16 pt-28 sm:pt-32 lg:h-full lg:pb-12 lg:pt-28">
+        {/* Text column */}
+        <div data-hero-details className="relative z-20 flex flex-col lg:h-full lg:max-w-[52%]">
+          <div className="lg:my-auto">
+            {/* label */}
+            <div data-hero-fade data-hero-hide className="flex items-center gap-4">
+              <span aria-hidden="true" className="h-px w-10 bg-gold" />
+              <p className="label text-gold">{hero.label}</p>
+            </div>
+
+            {/* name */}
+            <h1
+              data-hero-hide
+              className="mt-7 font-serif text-[clamp(2.6rem,11vw,4.5rem)] leading-[1.02] tracking-[-0.035em] lg:mt-8 lg:text-[clamp(3.25rem,4.6vw,5.25rem)]"
+            >
+              <NameLine text={lines[0]} />
+              <NameLine text={lines[1]} second />
+            </h1>
+
+            {/* portrait (phones/tablets — on desktop it is anchored to the right edge, below) */}
+            {introduction.portrait && (
+              <div data-hero-hide className="relative mx-auto mt-8 w-full max-w-[460px] lg:hidden">
+                <div data-hero-mask className="relative aspect-[4/5] w-full overflow-hidden" style={dissolve}>
+                  <div data-hero-zoom className="absolute inset-0">
+                    <Photo
+                      src={introduction.portrait}
+                      alt={`Portrait of ${site.name}, ${site.title} of ${site.company}`}
+                      caption="CEO portrait"
+                      tone="dark"
+                      className="h-full w-full"
+                      imgClassName="object-[center_15%]"
+                      priority
+                      sizes="(min-width: 1024px) 1px, 100vw"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <span data-hero-rule data-hero-hide aria-hidden="true" className="mt-8 block h-px w-14 bg-gold lg:mt-10" />
+
+            <div data-hero-hide className="mt-6 max-w-[28rem] lg:mt-7 lg:max-w-[24rem] xl:max-w-[28rem]">
+              <div className="overflow-hidden pb-[0.1em]">
+                <p data-hero-thesis className="text-xl font-light leading-snug text-ivory md:text-2xl">
+                  {hero.thesis}
+                </p>
+              </div>
+              {roles && (
+                <p data-hero-fade className="mt-4 text-sm leading-relaxed text-ivory/60">
+                  {roles} of {site.company}.
+                </p>
+              )}
+            </div>
+
+            <div data-hero-hide className="mt-9 flex flex-wrap gap-3 lg:mt-10">
+              <span data-hero-cta className="inline-block">
+                <HeroCta href="#about" solid>
+                  Discover the Journey
+                </HeroCta>
               </span>
-            </span>
-          ))}
-        </h1>
+              <span data-hero-cta className="inline-block">
+                <HeroCta href="#contact">Investor Inquiry</HeroCta>
+              </span>
+            </div>
+          </div>
 
-        <div className="mt-8 overflow-hidden pb-[0.1em]">
-          <p data-hero-thesis className="max-w-xl font-serif text-2xl italic text-ivory/85 md:text-3xl">
-            {hero.thesis}
-          </p>
         </div>
 
-        <div className="mt-10 flex flex-wrap gap-4">
-          <span data-hero-cta className="inline-block">
-            <HeroCta href="#about" solid>
-              Discover the Journey
-            </HeroCta>
-          </span>
-          <span data-hero-cta className="inline-block">
-            <HeroCta href="#contact">Investor Inquiry</HeroCta>
-          </span>
-        </div>
-      </div>
-
-      {/* Scroll indicator (desktop) */}
-      <div data-hero-cue className="absolute bottom-10 right-12 z-10 hidden flex-col items-center gap-4 md:flex">
-        <span className="label text-ivory/50 [writing-mode:vertical-rl]">Scroll</span>
-        <span className="relative h-16 w-px overflow-hidden bg-ivory/15">
-          <span className="absolute inset-0 animate-scroll-line bg-gold" />
-        </span>
+        {/* Portrait — aligned to the right edge of the content (desktop) */}
+        {introduction.portrait && (
+          <figure
+            data-hero-figure
+            data-hero-hide
+            className="absolute bottom-0 right-14 z-10 hidden h-[84%] aspect-[4/5] lg:block"
+          >
+            <div data-hero-drift className="h-full w-full">
+              <div data-hero-mask className="relative h-full w-full overflow-hidden" style={dissolve}>
+                <div data-hero-zoom className="absolute inset-0">
+                  <Photo
+                    src={introduction.portrait}
+                    alt={`Portrait of ${site.name}, ${site.title} of ${site.company}`}
+                    caption="CEO portrait"
+                    tone="dark"
+                    className="h-full w-full"
+                    imgClassName="object-[center_15%]"
+                    priority
+                    sizes="(min-width: 1024px) 40vw, 1px"
+                  />
+                </div>
+              </div>
+            </div>
+          </figure>
+        )}
       </div>
     </section>
   );
