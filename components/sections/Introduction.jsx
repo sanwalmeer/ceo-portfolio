@@ -26,7 +26,7 @@ export default function Introduction() {
                 src={introduction.portrait}
                 alt={`Portrait of ${site.name}`}
                 caption="Portrait — 4:5, editorial lighting"
-                className="aspect-[4/5]"
+                className="aspect-[4/5] lg:aspect-[1/1]"
                 imgClassName="object-top"
                 sizes="(min-width: 1024px) 40vw, 100vw"
               />
@@ -46,12 +46,12 @@ export default function Introduction() {
 
           <RevealText
             as="h2"
-            className="mt-5 font-serif text-4xl leading-[1.1] md:text-5xl lg:text-[3.5rem]"
+            className="mt-5 font-serif text-3xl leading-[1.15] md:text-4xl lg:text-[2.6rem]"
           >
             {introduction.statement}
           </RevealText>
 
-          <div className="mt-6 space-y-4 text-lg leading-relaxed text-navy/70">
+          <div className="mt-5 space-y-3 text-base leading-relaxed text-navy/70">
             {introduction.paragraphs.map((p, i) => (
               <Reveal as="p" key={i} delay={i * 0.1}>
                 {p}
@@ -66,7 +66,7 @@ export default function Introduction() {
                 alt={`${site.name} signature`}
                 width={871}
                 height={272}
-                className="h-16 w-auto md:h-20"
+                className="h-12 w-auto md:h-14"
               />
             ) : (
               <p className="font-serif text-3xl italic text-navy/40">

@@ -140,19 +140,19 @@ function LedgerStats({ hero, rest }) {
   }, []);
 
   return (
-    <div ref={rootRef} className="mt-12 grid gap-12 md:mt-16 lg:grid-cols-12 lg:items-center lg:gap-0">
+    <div ref={rootRef} className="mt-8 grid gap-10 md:mt-10 lg:grid-cols-12 lg:items-center lg:gap-0">
       {/* Hero figure */}
       <div data-hero className="group relative lg:col-span-6 lg:pr-12">
         <div data-mask className="relative overflow-hidden">
           <p
             data-hero-num
-            className="font-serif text-[clamp(6rem,15vw,13rem)] leading-none tracking-[-0.03em] text-ivory lining-nums"
+            className="font-serif text-[clamp(4.5rem,9vw,8rem)] leading-none tracking-[-0.03em] text-ivory lining-nums"
           >
             <StatValue value={hero.value} suffixClassName="text-gold" />
           </p>
         </div>
 
-        <div className="relative mt-8 flex items-center gap-5">
+        <div className="relative mt-5 flex items-center gap-5">
           <span
             data-hero-line
             aria-hidden="true"
@@ -175,7 +175,7 @@ function LedgerStats({ hero, rest }) {
           />
 
           {rest.map((stat, i) => (
-            <li key={stat.label} className="group relative flex items-baseline justify-between gap-6 py-6 md:py-7">
+            <li key={stat.label} className="group relative flex items-baseline justify-between gap-6 py-4 md:py-5">
               {/* rules (draw in on entrance) */}
               <span data-rule aria-hidden="true" className="absolute inset-x-0 top-0 h-px origin-left bg-gold/20" />
               {i === rest.length - 1 && (
@@ -190,7 +190,7 @@ function LedgerStats({ hero, rest }) {
               <span data-mask className="inline-block overflow-hidden">
                 <span
                   data-row-num
-                  className="inline-block font-serif text-5xl leading-none text-ivory lining-nums transition-[color,translate] duration-500 ease-luxe group-hover:translate-x-2 group-hover:text-gold md:text-6xl"
+                  className="inline-block font-serif text-4xl leading-none text-ivory lining-nums transition-[color,translate] duration-500 ease-luxe group-hover:translate-x-2 group-hover:text-gold md:text-5xl"
                 >
                   <StatValue value={stat.value} suffixClassName="text-gold" />
                 </span>
@@ -223,23 +223,23 @@ export default function Achievements() {
     <section className="grain overflow-hidden bg-charcoal pt-10 pb-8 md:pt-12 md:pb-10 lg:pt-12 lg:pb-10">
       <div className="container-x">
         <SectionLabel chapter="IV">The Ledger</SectionLabel>
-        <RevealText as="h2" className="mt-5 max-w-3xl font-serif text-4xl leading-[1.08] md:text-5xl lg:text-6xl">
+        <RevealText as="h2" className="mt-5 max-w-3xl font-serif text-3xl leading-[1.1] md:text-4xl lg:text-5xl">
           {achievements.heading}
         </RevealText>
 
         {hero && <LedgerStats hero={hero} rest={rest} />}
 
         {awards.length > 0 && (
-          <div className="mt-12 md:mt-14">
+          <div className="mt-10 md:mt-12">
             <p className="label text-gold">Honours &amp; Recognition</p>
             <ul className="mt-6">
               {awards.map((award, i) => (
                 <Reveal
                   as="li"
                   key={i}
-                  className="group grid gap-2 border-t border-ivory/10 py-7 transition-colors duration-500 last:border-b hover:bg-ivory/[0.02] md:grid-cols-12 md:items-baseline md:gap-6"
+                  className="group grid gap-2 border-t border-ivory/10 py-5 transition-colors duration-500 last:border-b hover:bg-ivory/[0.02] md:grid-cols-12 md:items-baseline md:gap-6"
                 >
-                  <span className="font-serif text-2xl text-ivory transition-colors duration-500 group-hover:text-gold md:col-span-6 md:text-3xl">{award.name}</span>
+                  <span className="font-serif text-xl text-ivory transition-colors duration-500 group-hover:text-gold md:col-span-6 md:text-2xl">{award.name}</span>
                   <span className="text-ivory/60 md:col-span-4">{award.issuer}</span>
                   <span className="label text-gold md:col-span-2 md:text-right">{award.year}</span>
                 </Reveal>

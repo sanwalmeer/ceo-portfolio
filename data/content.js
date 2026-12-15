@@ -68,20 +68,16 @@ export const introduction = {
 
 /* ---------- 2b. Business Ventures (shown between Chapter I and Chapter II) ----------
    Two companies, shown side by side with equal weight.
-   logo: path to a logo image, or null to show the name as a wordmark instead.
-   image: path to a photo, or null to show a branded placeholder panel.
-   Mian Electronics text, logo and photo are taken from mianelectronics.com.pk (About page) — replace
-   with original high-resolution files when available. */
+   logo: path to a LIGHT logo (made for dark backgrounds) — shown centred on a dark panel.
+   Set to null to show the company name as text instead.
+   Mian Electronics text is taken from mianelectronics.com.pk (About page). */
 export const ventures = {
   heading: "Two enterprises. One legacy of trust.",
   items: [
     {
       name: "MGC Developments",
       sector: "Real Estate",
-      logo: "/images/mgc-logo.png",
-      logoSize: [488, 258],
-      image: "/images/hero.jpg",
-      imageAlt: "MGC Jewel, Phase 8, Bahria Town (project rendering)",
+      logo: "/images/mgc-developments-logo.png",
       text: "RDA-approved residential and commercial highrises across Bahria Town and DHA, Rawalpindi — including MGC Jewel, Rawalpindi's first RDA-approved 300-foot highrise.",
       meta: "Bahria Town & DHA, Rawalpindi",
       url: "https://mgcdevelopments.com",
@@ -89,10 +85,7 @@ export const ventures = {
     {
       name: "Mian Electronics",
       sector: "Electronics & Home Appliances",
-      logo: "/images/mian-electronics-logo.png", // white version (from mianelectronics.com.pk footer)
-      logoSize: [552, 122],
-      image: "/images/mian-electronics.jpg", // storefront visual from mianelectronics.com.pk/about (1254 × 1254)
-      imageAlt: "Mian Electronics storefront at sunset",
+      logo: "/images/mian-electronics-logo-full.png",
       text: "One store in Chakwal grew into a company-owned retail network serving 66 cities across Pakistan — making genuine electronics easier to own through fair pricing, monthly installments and dependable after-sales care.",
       meta: "Chakwal · 66 cities across Pakistan",
       url: "https://www.mianelectronics.com.pk",
